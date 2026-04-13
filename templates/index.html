@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Music Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1db954 0%, #191414 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+        }
+
+        input[type="text"]::placeholder,
+        input[type="number"]::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .btn {
+            background: #1db954;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: #1ed760;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .status.success {
+            background: rgba(29, 185, 84, 0.2);
+            border: 1px solid #1db954;
+        }
+
+        .status.error {
+            background: rgba(220, 53, 69, 0.2);
+            border: 1px solid #dc3545;
+        }
+
+        .status.info {
+            background: rgba(23, 162, 184, 0.2);
+            border: 1px solid #17a2b8;
+        }
+
+        .device-status {
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .results {
+            margin-top: 20px;
+        }
+
+        .result-item {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-item.success {
+            color: #1db954;
+        }
+
+        .result-item.not_found {
+            color: #dc3545;
+        }
+
+        .result-item.skipped {
+            color: #ffc107;
+        }
+
+        .history-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .test-mode-switch {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.3);
+            transition: .4s;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+        }
+
+        input:checked+.slider {
+            background-color: #ffc107;
+        }
+
+        input:focus+.slider {
+            box-shadow: 0 0 1px #ffc107;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(26px);
+        }
+
+        .slider.round {
+            border-radius: 34px;
+        }
+
+        .slider.round:before {
+            border-radius: 50%;
+        }
+
+        .switch-label {
+            color: white;
+            font-weight: 500;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div>
+                    <h1> Spotify Music Bot</h1>
+                    <p>Wähle ein Genre und füge Songs zu deiner Warteschlange hinzu</p>
+                </div>
+                <div class="test-mode-switch">
+                    <label class="switch">
+                        <input type="checkbox" id="testModeToggle">
+                        <span class="slider round"></span>
+                    </label>
+                    <span class="switch-label">Test Mode</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="device-status" id="deviceStatus">
+                <strong>Geräte:</strong> <span id="devices">Wird geladen...</span>
+            </div>
+
+            <div class="history-info" id="historyInfo">
+                <strong>Song History:</strong> <span id="historyCount">0</span> Songs gespeichert
+            </div>
+
+            <div class="history-info" id="testModeInfo"
+                style="display: none; background: rgba(255, 193, 7, 0.2); border: 1px solid #ffc107;">
+                <strong>TEST MODE AKTIV</strong> - Keine Spotify API Calls!
+            </div>
+
+            <form id="songForm">
+                <div class="form-group">
+                    <label for="genre">Genre</label>
+                    <input type="text" id="genre" name="genre" placeholder="z.B. Techno, Rock, Hip-Hop, Jazz..."
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="artist"> Künstler (optional)</label>
+                    <input type="text" id="artist" name="artist" placeholder="z.B. Daft Punk, The Weeknd, Metallica...">
+                </div>
+
+                <div class="form-group">
+                    <label for="count">Anzahl Songs</label>
+                    <input type="number" id="count" name="count" min="1" max="10" value="3">
+                </div>
+
+                <button type="submit" class="btn" id="submitBtn">Songs hinzufügen</button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Suche Songs...</p>
+            </div>
+
+            <div class="status" id="status"></div>
+
+            <div class="results" id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        // Geräte, History und Test Mode beim Laden der Seite abfragen
+        document.addEventListener('DOMContentLoaded', function () {
+            checkDevices();
+            updateHistoryCount();
+            checkTestMode();
+        });
+
+        async function checkDevices() {
+            try {
+                const response = await fetch('/api/devices');
+                const data = await response.json();
+
+                const deviceStatus = document.getElementById('deviceStatus');
+                const devicesSpan = document.getElementById('devices');
+
+                if (data.success) {
+                    devicesSpan.textContent = data.devices.join(', ');
+                    deviceStatus.style.background = 'rgba(29, 185, 84, 0.2)';
+                    deviceStatus.style.border = '1px solid #1db954';
+                } else {
+                    devicesSpan.textContent = data.error;
+                    deviceStatus.style.background = 'rgba(220, 53, 69, 0.2)';
+                    deviceStatus.style.border = '1px solid #dc3545';
+                }
+            } catch (error) {
+                document.getElementById('devices').textContent = 'Fehler: ' + error.message;
+            }
+        }
+
+        document.getElementById('songForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const genre = document.getElementById('genre').value.trim();
+            const artist = document.getElementById('artist').value.trim();
+            const count = parseInt(document.getElementById('count').value) || 3;
+
+            if (!genre) {
+                showStatus('Bitte gib ein Genre ein', 'error');
+                return;
+            }
+
+            // UI-Zustand aktualisieren
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('status').style.display = 'none';
+            document.getElementById('results').innerHTML = '';
+
+            try {
+                const response = await fetch('/api/add_songs', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ genre, artist: artist || null, count })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    let statusMessage = `${data.added} von ${data.total} Songs hinzugefügt`;
+                    if (data.skipped > 0) {
+                        statusMessage += `, ${data.skipped} übersprungen`;
+                    }
+                    showStatus(statusMessage, 'success');
+                    displayResults(data.results);
+                    updateHistoryCount();
+                } else {
+                    showStatus('Fehler: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Fehler: ' + error.message, 'error');
+            } finally {
+                document.getElementById('submitBtn').disabled = false;
+                document.getElementById('loading').style.display = 'none';
+            }
+        });
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = 'status ' + type;
+            status.style.display = 'block';
+        }
+
+        function displayResults(results) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<h3>Ergebnisse:</h3>';
+
+            results.forEach(result => {
+                const item = document.createElement('div');
+                item.className = 'result-item ' + result.status;
+
+                if (result.status === 'success') {
+                    item.textContent = ' Hinzugefügt: ' + result.song;
+                } else if (result.status === 'skipped') {
+                    item.textContent = ' Übersprungen (bereits hinzugefügt): ' + result.song;
+                } else {
+                    item.textContent = ' Nicht gefunden: ' + result.song;
+                }
+
+                resultsDiv.appendChild(item);
+            });
+        }
+
+        async function updateHistoryCount() {
+            try {
+                const response = await fetch('/api/history');
+                const data = await response.json();
+                document.getElementById('historyCount').textContent = data.count;
+            } catch (error) {
+                console.error('Fehler beim Abrufen der History:', error);
+            }
+        }
+
+        async function checkTestMode() {
+            try {
+                const response = await fetch('/api/testmode');
+                const data = await response.json();
+                const testModeInfo = document.getElementById('testModeInfo');
+                const testModeToggle = document.getElementById('testModeToggle');
+
+                testModeToggle.checked = data.test_mode;
+                if (data.test_mode) {
+                    testModeInfo.style.display = 'block';
+                } else {
+                    testModeInfo.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Fehler beim Abrufen des Test Modes:', error);
+            }
+        }
+
+        async function toggleTestMode(enabled) {
+            try {
+                const response = await fetch('/api/testmode', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ test_mode: enabled })
+                });
+
+                const data = await response.json();
+                const testModeInfo = document.getElementById('testModeInfo');
+
+                if (data.test_mode) {
+                    testModeInfo.style.display = 'block';
+                } else {
+                    testModeInfo.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Fehler beim Umschalten des Test Modes:', error);
+            }
+        }
+
+        // Event Listener für Test Mode Toggle
+        document.getElementById('testModeToggle').addEventListener('change', function (e) {
+            toggleTestMode(e.target.checked);
+        });
+    </script>
+</body>
+
+</html>
