@@ -1,0 +1,537 @@
+/* Spotify Music Bot Styles */
+
+/* Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #1db954 0%, #191414 100%);
+    min-height: 100vh;
+    color: white;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Header */
+.header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.header h1 {
+    font-size: 2.5em;
+    margin-bottom: 10px;
+}
+
+.header p {
+    font-size: 1.1em;
+    opacity: 0.9;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+}
+
+/* Test Mode Switch */
+.test-mode-switch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.3);
+    transition: .4s;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+}
+
+input:checked+.slider {
+    background-color: #ffc107;
+}
+
+input:focus+.slider {
+    box-shadow: 0 0 1px #ffc107;
+}
+
+input:checked+.slider:before {
+    transform: translateX(26px);
+}
+
+.slider.round {
+    border-radius: 34px;
+}
+
+.slider.round:before {
+    border-radius: 50%;
+}
+
+.switch-label {
+    color: white;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+/* Mobile Optimization */
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+
+    .test-mode-switch {
+        gap: 8px;
+    }
+
+    .switch {
+        width: 50px;
+        height: 28px;
+    }
+
+    .slider:before {
+        height: 22px;
+        width: 22px;
+        left: 3px;
+        bottom: 3px;
+    }
+
+    input:checked+.slider:before {
+        transform: translateX(22px);
+    }
+
+    .switch-label {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .switch {
+        width: 45px;
+        height: 25px;
+    }
+
+    .slider:before {
+        height: 19px;
+        width: 19px;
+        left: 3px;
+        bottom: 3px;
+    }
+
+    input:checked+.slider:before {
+        transform: translateX(20px);
+    }
+
+    .switch-label {
+        font-size: 11px;
+    }
+}
+
+/* Card */
+.card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Settings */
+.settings-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 8px 16px;
+    font-size: 14px;
+    width: auto;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.settings-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.settings-panel {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.settings-panel h3 {
+    margin-bottom: 20px;
+    color: white;
+    text-align: center;
+}
+
+.file-status {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.file-status.has-file {
+    background: rgba(29, 185, 84, 0.2);
+    border: 1px solid #1db954;
+}
+
+.file-status span {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* Forms */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+input[type="text"], input[type="number"], input[type="password"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    font-size: 16px;
+}
+
+input[type="text"]::placeholder, input[type="number"]::placeholder, input[type="password"]::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.settings-form {
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.settings-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.save-btn {
+    background: #1db954;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 1;
+}
+
+.save-btn:hover {
+    background: #1ed760;
+    transform: translateY(-2px);
+}
+
+.reset-btn {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 1;
+}
+
+.reset-btn:hover {
+    background: #e74c3c;
+    transform: translateY(-2px);
+}
+
+.dev-link {
+    text-align: center;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dev-link p {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 14px;
+}
+
+.dev-link a {
+    color: #1db954;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.dev-link a:hover {
+    text-decoration: underline;
+}
+
+/* Buttons */
+.btn {
+    background: #1db954;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.btn:hover {
+    background: #1ed760;
+    transform: translateY(-2px);
+}
+
+.btn:disabled {
+    background: #666;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Clear Buttons */
+.clear-history-btn, .clear-learning-btn {
+    background: linear-gradient(145deg, rgba(220, 53, 69, 0.9), rgba(220, 53, 69, 0.7));
+    border: 1px solid rgba(220, 53, 69, 0.5);
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    font-size: 11px;
+    padding: 6px 12px;
+    margin-left: 12px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.clear-history-btn:hover, .clear-learning-btn:hover {
+    background: linear-gradient(145deg, rgba(220, 53, 69, 1), rgba(220, 53, 69, 0.8));
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.clear-learning-btn {
+    background: linear-gradient(145deg, rgba(255, 193, 7, 0.9), rgba(255, 193, 7, 0.7));
+    border: 1px solid rgba(255, 193, 7, 0.5);
+    color: #333;
+}
+
+.clear-learning-btn:hover {
+    background: linear-gradient(145deg, rgba(255, 193, 7, 1), rgba(255, 193, 7, 0.8));
+}
+
+/* Status and Info */
+.history-info {
+    margin-top: 15px;
+    padding: 15px 20px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    font-size: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 50px;
+}
+
+.history-info:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.history-info strong {
+    color: #1db954;
+    font-weight: 600;
+}
+
+#learningInfo strong {
+    color: #ffc107;
+}
+
+.info-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.info-content strong {
+    font-weight: 600;
+}
+
+.info-content span {
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* Status Messages */
+.status {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 8px;
+    display: none;
+}
+
+.status.success {
+    background: rgba(29, 185, 84, 0.2);
+    border: 1px solid #1db954;
+}
+
+.status.error {
+    background: rgba(220, 53, 69, 0.2);
+    border: 1px solid #dc3545;
+}
+
+.status.info {
+    background: rgba(23, 162, 184, 0.2);
+    border: 1px solid #17a2b8;
+}
+
+/* Device Status */
+.device-status {
+    margin-bottom: 20px;
+    padding: 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Results */
+.results {
+    margin-top: 20px;
+}
+
+.result-item {
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.result-item:last-child {
+    border-bottom: none;
+}
+
+.result-item.success {
+    color: #1db954;
+}
+
+.result-item.not_found {
+    color: #dc3545;
+}
+
+.result-item.skipped {
+    color: #ffc107;
+}
+
+/* Skip Button */
+.skip-btn {
+    background: linear-gradient(145deg, rgba(255, 193, 7, 0.8), rgba(255, 193, 7, 0.6));
+    border: 1px solid rgba(255, 193, 7, 0.4);
+    color: #333;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 500;
+    font-size: 11px;
+    padding: 3px 8px;
+    margin-left: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.skip-btn:hover {
+    background: linear-gradient(145deg, rgba(255, 193, 7, 0.9), rgba(255, 193, 7, 0.7));
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.skip-btn:active {
+    transform: translateY(0);
+}
+
+/* Loading */
+.loading {
+    display: none;
+    text-align: center;
+    margin: 20px 0;
+}
+
+.spinner {
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top: 3px solid white;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+}
+
+.settings-section {
+    padding-bottom: 10px;
+    align-items: end;
+    text-align: end;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}

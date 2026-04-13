@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, send_from_directory
 import ollama
 import spotipy
 from spotipy.oauth2 import SpotifyOAuth
@@ -7,7 +7,12 @@ import time
 import os
 import json
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder='static')
+
+# Serve static files
+@app.route('/static/<path:filename>')
+def serve_static(filename):
+    return send_from_directory('static', filename)
 
 # Ollama Model Configuration
 OLLAMA_MODEL = "phi3:mini"  # Ändere dies zu "llama3.1:8b" oder einem anderen Modell
