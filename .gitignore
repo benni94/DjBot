@@ -1,6 +1,10 @@
 # Spotify credentials file
 spotify_credentials.json
 
+# Song history and user preferences
+song_history.json
+user_preferences.json
+
 # Cache directory
 .cache/
 

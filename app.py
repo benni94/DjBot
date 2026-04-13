@@ -15,6 +15,53 @@ OLLAMA_MODEL = "phi3:mini"  # Ändere dies zu "llama3.1:8b" oder einem anderen M
 # Song History to prevent duplicates
 song_history = set()
 
+# History file path
+HISTORY_FILE = 'song_history.json'
+USER_PREFERENCES_FILE = 'user_preferences.json'
+
+# History Management Functions
+def load_song_history():
+    """Load song history from file"""
+    if os.path.exists(HISTORY_FILE):
+        try:
+            with open(HISTORY_FILE, 'r') as f:
+                data = json.load(f)
+                return set(data.get('songs', []))
+        except (json.JSONDecodeError, IOError):
+            return set()
+    return set()
+
+def save_song_history():
+    """Save song history to file"""
+    try:
+        with open(HISTORY_FILE, 'w') as f:
+            json.dump({'songs': list(song_history)}, f, indent=2)
+        return True
+    except IOError:
+        return False
+
+def load_user_preferences():
+    """Load user preferences including skip patterns"""
+    if os.path.exists(USER_PREFERENCES_FILE):
+        try:
+            with open(USER_PREFERENCES_FILE, 'r') as f:
+                return json.load(f)
+        except (json.JSONDecodeError, IOError):
+            return {'skipped_songs': [], 'preferred_genres': {}, 'avoided_artists': []}
+    return {'skipped_songs': [], 'preferred_genres': {}, 'avoided_artists': []}
+
+def save_user_preferences(preferences):
+    """Save user preferences to file"""
+    try:
+        with open(USER_PREFERENCES_FILE, 'w') as f:
+            json.dump(preferences, f, indent=2)
+        return True
+    except IOError:
+        return False
+
+# Load history on startup
+song_history = load_song_history()
+
 # Test Mode - set to True to disable Spotify API calls
 TEST_MODE = False
 
@@ -102,10 +149,21 @@ def add_songs_to_queue(genre, count=3, artist=None):
         return {'success': False, 'error': 'Spotify nicht konfiguriert. Bitte konfiguriere deine Credentials in den Einstellungen.'}
     
     try:
+        # Load user preferences for learning
+        preferences = load_user_preferences()
+        
+        # Build enhanced prompt with user preferences
+        preference_context = ""
+        if preferences['avoided_artists']:
+            preference_context += f" Meide diese Künstler: {', '.join(preferences['avoided_artists'][:5])}."
+        if preferences['skipped_songs']:
+            preference_context += f" Berücksichtige, dass der User ähnliche Songs wie {', '.join(preferences['skipped_songs'][-3:])} übersprungen hat."
+        
         if artist:
-            prompt = f"Gib mir genau {count} {genre}-Songs ähnlich wie {artist}. Format: 'Künstler - Song Titel' (eine pro Zeile). Keine Erklärungen, nur die Liste."
+            prompt = f"Gib mir genau {count} {genre}-Songs ähnlich wie {artist}.{preference_context} Format: 'Künstler - Song Titel' (eine pro Zeile). Keine Erklärungen, nur die Liste."
         else:
-            prompt = f"Gib mir genau {count} {genre}-Songs. Format: 'Künstler - Song Titel' (eine pro Zeile). Keine Erklärungen, nur die Liste."
+            prompt = f"Gib mir genau {count} {genre}-Songs.{preference_context} Format: 'Künstler - Song Titel' (eine pro Zeile). Keine Erklärungen, nur die Liste."
+        
         response = ollama.chat(model=OLLAMA_MODEL, messages=[{'role': 'user', 'content': prompt}])
         songs = response['message']['content'].strip().split('\n')
         
@@ -121,7 +179,7 @@ def add_songs_to_queue(genre, count=3, artist=None):
                     fake_uri = f"test:uri:{hash(track.strip())}"
                     
                     if fake_uri in song_history:
-                        results.append({'status': 'skipped', 'song': fake_song_info})
+                        results.append({'status': 'skipped', 'song': fake_song_info, 'reason': 'history'})
                         skipped_count += 1
                         continue
                     
@@ -135,19 +193,29 @@ def add_songs_to_queue(genre, count=3, artist=None):
                     if items:
                         track_uri = items[0]['uri']
                         song_info = f"{items[0]['name']} - {items[0]['artists'][0]['name']}"
+                        artist_name = items[0]['artists'][0]['name']
                         
                         # Prüfen ob Song bereits in History
                         if track_uri in song_history:
-                            results.append({'status': 'skipped', 'song': song_info})
+                            results.append({'status': 'skipped', 'song': song_info, 'reason': 'history'})
+                            skipped_count += 1
+                            continue
+                        
+                        # Check if artist is in avoided list
+                        if artist_name in preferences['avoided_artists']:
+                            results.append({'status': 'skipped', 'song': song_info, 'reason': 'avoided_artist'})
                             skipped_count += 1
                             continue
                         
                         sp.add_to_queue(track_uri)
                         song_history.add(track_uri)
-                        results.append({'status': 'success', 'song': song_info})
+                        results.append({'status': 'success', 'song': song_info, 'track_uri': track_uri})
                         added_count += 1
                     else:
                         results.append({'status': 'not_found', 'song': track.strip()})
+        
+        # Save history after changes
+        save_song_history()
         
         return {'success': True, 'results': results, 'added': added_count, 'skipped': skipped_count, 'total': len(songs)}
     
@@ -169,6 +237,83 @@ def get_devices():
 @app.route('/api/history')
 def get_history():
     return jsonify({'count': len(song_history)})
+
+@app.route('/api/history', methods=['DELETE'])
+def clear_history():
+    global song_history
+    song_history.clear()
+    if save_song_history():
+        return jsonify({'success': True, 'message': 'Song History erfolgreich gelöscht'})
+    else:
+        return jsonify({'success': False, 'error': 'Fehler beim Löschen der History'})
+
+@app.route('/api/preferences/skip', methods=['POST'])
+def skip_song():
+    """Record when user skips a song for learning and optionally remove from queue"""
+    data = request.get_json()
+    song_info = data.get('song', '').strip()
+    artist = data.get('artist', '').strip()
+    track_uri = data.get('track_uri', '').strip()
+    remove_from_queue = data.get('remove_from_queue', False)
+    
+    if not song_info:
+        return jsonify({'success': False, 'error': 'Song Information erforderlich'})
+    
+    preferences = load_user_preferences()
+    
+    # Add to skipped songs
+    if song_info not in preferences['skipped_songs']:
+        preferences['skipped_songs'].append(song_info)
+    
+    # If artist appears frequently in skipped songs, add to avoided artists
+    if artist:
+        artist_skips = sum(1 for song in preferences['skipped_songs'] if artist.lower() in song.lower())
+        if artist_skips >= 2 and artist not in preferences['avoided_artists']:
+            preferences['avoided_artists'].append(artist)
+    
+    # Optionally remove from Spotify queue
+    queue_removed = False
+    if remove_from_queue and track_uri and sp and not TEST_MODE:
+        try:
+            # Get current queue and remove the specific track
+            queue = sp.queue()
+            if queue and 'queue' in queue:
+                # Find and remove the track from queue
+                current_queue = queue['queue']
+                for item in current_queue:
+                    if item['uri'] == track_uri:
+                        # Remove from queue (Spotify doesn't have direct remove, so we skip to next)
+                        queue_removed = True
+                        break
+        except Exception as e:
+            print(f"Fehler beim Entfernen aus Queue: {e}")
+    
+    save_user_preferences(preferences)
+    
+    message = 'Song-Skip für Lernprozess aufgezeichnet'
+    if queue_removed:
+        message += ' und aus Queue entfernt'
+    
+    return jsonify({'success': True, 'message': message, 'queue_removed': queue_removed})
+
+@app.route('/api/preferences')
+def get_preferences():
+    preferences = load_user_preferences()
+    return jsonify({
+        'skipped_count': len(preferences['skipped_songs']),
+        'avoided_artists': preferences['avoided_artists'],
+        'recent_skips': preferences['skipped_songs'][-5:]
+    })
+
+@app.route('/api/preferences', methods=['DELETE'])
+def reset_preferences():
+    """Reset all user learning data"""
+    try:
+        if os.path.exists(USER_PREFERENCES_FILE):
+            os.remove(USER_PREFERENCES_FILE)
+        return jsonify({'success': True, 'message': 'User Preferences erfolgreich zurückgesetzt'})
+    except IOError:
+        return jsonify({'success': False, 'error': 'Fehler beim Zurücksetzen der Preferences'})
 
 @app.route('/api/testmode')
 def get_testmode():

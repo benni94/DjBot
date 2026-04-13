@@ -257,11 +257,6 @@
             font-size: 14px;
         }
 
-        .settings-toggle {
-            text-align: right;
-            margin-bottom: 20px;
-        }
-
         .settings-btn {
             background: rgba(255, 255, 255, 0.1);
             border: 1px solid rgba(255, 255, 255, 0.3);
@@ -334,6 +329,105 @@
 
         .reset-btn:hover {
             background: #e74c3c;
+        }
+
+        .clear-history-btn,
+        .clear-learning-btn {
+            background: linear-gradient(145deg, rgba(220, 53, 69, 0.9), rgba(220, 53, 69, 0.7));
+            border: 1px solid rgba(220, 53, 69, 0.5);
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 11px;
+            padding: 6px 12px;
+            margin-left: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .clear-history-btn:hover,
+        .clear-learning-btn:hover {
+            background: linear-gradient(145deg, rgba(220, 53, 69, 1), rgba(220, 53, 69, 0.8));
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .clear-learning-btn {
+            background: linear-gradient(145deg, rgba(255, 193, 7, 0.9), rgba(255, 193, 7, 0.7));
+            border: 1px solid rgba(255, 193, 7, 0.5);
+            color: #333;
+        }
+
+        .clear-learning-btn:hover {
+            background: linear-gradient(145deg, rgba(255, 193, 7, 1), rgba(255, 193, 7, 0.8));
+        }
+
+        .history-info {
+            margin-top: 15px;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            font-size: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 50px;
+        }
+
+        .history-info:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .history-info strong {
+            color: #1db954;
+            font-weight: 600;
+        }
+
+        #learningInfo strong {
+            color: #ffc107;
+        }
+
+        .info-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-content strong {
+            font-weight: 600;
+        }
+
+        .info-content span {
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .skip-btn {
+            background: linear-gradient(145deg, rgba(255, 193, 7, 0.8), rgba(255, 193, 7, 0.6));
+            border: 1px solid rgba(255, 193, 7, 0.4);
+            color: #333;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-size: 11px;
+            padding: 3px 8px;
+            margin-left: 10px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .skip-btn:hover {
+            background: linear-gradient(145deg, rgba(255, 193, 7, 0.9), rgba(255, 193, 7, 0.7));
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .skip-btn:active {
+            transform: translateY(0);
         }
 
         .dev-link {
@@ -423,99 +517,101 @@
                     <h1> Spotify Music Bot</h1>
                     <p>Wähle ein Genre und füge Songs zu deiner Warteschlange hinzu</p>
                 </div>
+                <div class="settings-toggle">
+                    <button class="btn settings-btn" id="settingsBtn"> Einstellungen</button>
+                </div>
                 <div class="test-mode-switch">
                     <label class="switch">
                         <input type="checkbox" id="testModeToggle">
                         <span class="slider round"></span>
                     </label>
+
+
                     <span class="switch-label">Test Mode</span>
                 </div>
             </div>
         </div>
 
-        <div class="card">
-            <div class="settings-toggle">
-                <button class="btn settings-btn" id="settingsBtn"> Einstellungen</button>
+        <div id="settingsPanel" style="display: none;" class="settings-panel">
+            <h3>Spotify Einstellungen</h3>
+            <div class="file-status" id="fileStatus">
+                <span id="fileStatusText">Keine gespeicherten Credentials</span>
             </div>
-
-            <div id="settingsPanel" style="display: none;" class="settings-panel">
-                <h3>Spotify Einstellungen</h3>
-                <div class="file-status" id="fileStatus">
-                    <span id="fileStatusText">Keine gespeicherten Credentials</span>
+            <div class="settings-form">
+                <div class="form-group">
+                    <label for="clientId">Client ID</label>
+                    <input type="text" id="clientId" placeholder="Deine Spotify Client ID">
                 </div>
-                <div class="settings-form">
-                    <div class="form-group">
-                        <label for="clientId">Client ID</label>
-                        <input type="text" id="clientId" placeholder="Deine Spotify Client ID">
-                    </div>
-                    <div class="form-group">
-                        <label for="clientSecret">Client Secret</label>
-                        <input type="password" id="clientSecret" placeholder="Dein Spotify Client Secret">
-                    </div>
-                    <div class="form-group">
-                        <label for="redirectUri">Redirect URI</label>
-                        <input type="text" id="redirectUri" value="http://127.0.0.1:8080">
-                    </div>
-                    <div class="settings-actions">
-                        <button class="btn save-btn" id="saveSettings">Speichern</button>
-                        <button class="btn reset-btn" id="resetSettings">Zurücksetzen</button>
-                    </div>
-                    <div class="dev-link">
-                        <p>Keine Spotify App? <a href="https://developer.spotify.com/dashboard" target="_blank">Hier
-                                erstellen</a></p>
-                    </div>
+                <div class="form-group">
+                    <label for="clientSecret">Client Secret</label>
+                    <input type="password" id="clientSecret" placeholder="Dein Spotify Client Secret">
+                </div>
+                <div class="form-group">
+                    <label for="redirectUri">Redirect URI</label>
+                    <input type="text" id="redirectUri" value="http://127.0.0.1:8080">
+                </div>
+                <div class="settings-actions">
+                    <button class="btn save-btn" id="saveSettings">Speichern</button>
+                    <button class="btn reset-btn" id="resetSettings">Zurücksetzen</button>
+                </div>
+                <div class="dev-link">
+                    <p>Keine Spotify App? <a href="https://developer.spotify.com/dashboard" target="_blank">Hier
+                            erstellen</a></p>
                 </div>
             </div>
 
-            <div class="device-status" id="deviceStatus">
-                <strong>Geräte:</strong> <span id="devices">Wird geladen...</span>
+        </div>
+
+        <form id="songForm">
+            <div class="form-group">
+                <label for="genre">Genre</label>
+                <input type="text" id="genre" name="genre" placeholder="z.B. Techno, Rock, Hip-Hop, Jazz..." required>
             </div>
 
-            <div class="history-info" id="historyInfo">
+            <div class="form-group">
+                <label for="artist"> Künstler (optional)</label>
+                <input type="text" id="artist" name="artist" placeholder="z.B. Daft Punk, The Weeknd, Metallica...">
+            </div>
+
+            <div class="form-group">
+                <label for="count">Anzahl Songs</label>
+                <input type="number" id="count" name="count" min="1" max="10" value="3">
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">Songs hinzufügen</button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Suche Songs...</p>
+        </div>
+
+        <div class="status" id="status"></div>
+
+        <div class="results" id="results"></div>
+
+        <div class="history-info" id="historyInfo">
+            <div class="info-content">
                 <strong>Song History:</strong> <span id="historyCount">0</span> Songs gespeichert
             </div>
-
-            <div class="history-info" id="testModeInfo"
-                style="display: none; background: rgba(255, 193, 7, 0.2); border: 1px solid #ffc107;">
-                <strong>TEST MODE AKTIV</strong> - Keine Spotify API Calls!
-            </div>
-
-            <form id="songForm">
-                <div class="form-group">
-                    <label for="genre">Genre</label>
-                    <input type="text" id="genre" name="genre" placeholder="z.B. Techno, Rock, Hip-Hop, Jazz..."
-                        required>
-                </div>
-
-                <div class="form-group">
-                    <label for="artist"> Künstler (optional)</label>
-                    <input type="text" id="artist" name="artist" placeholder="z.B. Daft Punk, The Weeknd, Metallica...">
-                </div>
-
-                <div class="form-group">
-                    <label for="count">Anzahl Songs</label>
-                    <input type="number" id="count" name="count" min="1" max="10" value="3">
-                </div>
-
-                <button type="submit" class="btn" id="submitBtn">Songs hinzufügen</button>
-            </form>
-
-            <div class="loading" id="loading">
-                <div class="spinner"></div>
-                <p>Suche Songs...</p>
-            </div>
-
-            <div class="status" id="status"></div>
-
-            <div class="results" id="results"></div>
+            <button class="clear-history-btn" id="clearHistoryBtn">History löschen</button>
         </div>
+
+        <div class="history-info" id="learningInfo">
+            <div class="info-content">
+                <strong>ML-Learning:</strong> <span id="skippedCount">0</span> Songs übersprungen
+            </div>
+            <button class="clear-learning-btn" id="clearLearningBtn">Lernen zurücksetzen</button>
+        </div>
+    </div>
     </div>
 
     <script>
-        // Geräte, History und Test Mode beim Laden der Seite abfragen
+        // Geräte, History, Learning und Test Mode beim Laden der Seite abfragen
         document.addEventListener('DOMContentLoaded', function () {
             checkDevices();
             updateHistoryCount();
+            updateLearningInfo();
             checkTestMode();
         });
 
@@ -604,12 +700,38 @@
                 const item = document.createElement('div');
                 item.className = 'result-item ' + result.status;
 
+                let content = '';
                 if (result.status === 'success') {
-                    item.textContent = ' Hinzugefügt: ' + result.song;
+                    content = ' Hinzugefügt: ' + result.song;
                 } else if (result.status === 'skipped') {
-                    item.textContent = ' Übersprungen (bereits hinzugefügt): ' + result.song;
+                    const reason = result.reason || 'history';
+                    if (reason === 'history') {
+                        content = ' Übersprungen (bereits hinzugefügt): ' + result.song;
+                    } else if (reason === 'avoided_artist') {
+                        content = ' Übersprungen (vermiedener Künstler): ' + result.song;
+                    }
                 } else {
-                    item.textContent = ' Nicht gefunden: ' + result.song;
+                    content = ' Nicht gefunden: ' + result.song;
+                }
+
+                item.textContent = content;
+
+                // Add skip button for successful songs
+                if (result.status === 'success') {
+                    const skipBtn = document.createElement('button');
+                    skipBtn.className = 'skip-btn';
+                    skipBtn.textContent = ' Überspringen';
+                    skipBtn.style.marginLeft = '10px';
+                    skipBtn.style.padding = '2px 6px';
+                    skipBtn.style.fontSize = '12px';
+                    skipBtn.style.background = 'rgba(255, 193, 7, 0.8)';
+                    skipBtn.style.border = '1px solid #ffc107';
+                    skipBtn.style.borderRadius = '4px';
+                    skipBtn.style.color = 'white';
+                    skipBtn.style.cursor = 'pointer';
+
+                    skipBtn.addEventListener('click', () => skipSong(result.song, result.track_uri));
+                    item.appendChild(skipBtn);
                 }
 
                 resultsDiv.appendChild(item);
@@ -670,6 +792,93 @@
         // Event Listener für Test Mode Toggle
         document.getElementById('testModeToggle').addEventListener('change', function (e) {
             toggleTestMode(e.target.checked);
+        });
+
+        // Learning Functions
+        async function updateLearningInfo() {
+            try {
+                const response = await fetch('/api/preferences');
+                const data = await response.json();
+                document.getElementById('skippedCount').textContent = data.skipped_count;
+            } catch (error) {
+                console.error('Fehler beim Abrufen der Learning Info:', error);
+            }
+        }
+
+        async function skipSong(songInfo, trackUri) {
+            try {
+                // Extract artist from song info
+                const parts = songInfo.split(' - ');
+                const artist = parts.length > 1 ? parts[0] : '';
+
+                // Show confirmation dialog with queue removal option
+                const removeFromQueue = confirm('Song aus der Warteschlange entfernen?\n\nOK = Entfernen und lernen\nAbbrechen = Nur lernen');
+
+                const response = await fetch('/api/preferences/skip', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        song: songInfo,
+                        artist: artist,
+                        track_uri: trackUri,
+                        remove_from_queue: removeFromQueue
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showStatus(data.message, 'success');
+                    updateLearningInfo();
+                } else {
+                    showStatus('Fehler: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Fehler: ' + error.message, 'error');
+            }
+        }
+
+        // Clear History Button
+        document.getElementById('clearHistoryBtn').addEventListener('click', async function () {
+            if (confirm('Bist du sicher, dass du die gesamte Song History löschen möchtest?')) {
+                try {
+                    const response = await fetch('/api/history', {
+                        method: 'DELETE'
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        showStatus(data.message || 'Song History gelöscht!', 'success');
+                        updateHistoryCount();
+                    } else {
+                        showStatus('Fehler: ' + data.error, 'error');
+                    }
+                } catch (error) {
+                    showStatus('Fehler: ' + error.message, 'error');
+                }
+            }
+        });
+
+        // Clear Learning Button
+        document.getElementById('clearLearningBtn').addEventListener('click', async function () {
+            if (confirm('Bist du sicher, dass du alle Lern-Daten zurücksetzen möchtest?')) {
+                try {
+                    const response = await fetch('/api/preferences', {
+                        method: 'DELETE'
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        showStatus(data.message || 'Lern-Daten zurückgesetzt!', 'success');
+                        updateLearningInfo();
+                    } else {
+                        showStatus('Fehler: ' + data.error, 'error');
+                    }
+                } catch (error) {
+                    showStatus('Fehler: ' + error.message, 'error');
+                }
+            }
         });
 
         // Settings Panel Toggle
