@@ -4,6 +4,8 @@ import spotipy
 from spotipy.oauth2 import SpotifyOAuth
 import threading
 import time
+import os
+import json
 
 app = Flask(__name__)
 
@@ -16,13 +18,77 @@ song_history = set()
 # Test Mode - set to True to disable Spotify API calls
 TEST_MODE = False
 
+# Credential file path
+CREDENTIALS_FILE = 'spotify_credentials.json'
+
+# Credential Management Functions
+def load_credentials():
+    """Load Spotify credentials from file"""
+    if os.path.exists(CREDENTIALS_FILE):
+        try:
+            with open(CREDENTIALS_FILE, 'r') as f:
+                return json.load(f)
+        except (json.JSONDecodeError, IOError):
+            return {}
+    return {}
+
+def save_credentials_to_file(credentials):
+    """Save Spotify credentials to file"""
+    try:
+        with open(CREDENTIALS_FILE, 'w') as f:
+            json.dump(credentials, f, indent=2)
+        return True
+    except IOError:
+        return False
+
+def delete_credentials_file():
+    """Delete the credentials file"""
+    if os.path.exists(CREDENTIALS_FILE):
+        try:
+            os.remove(CREDENTIALS_FILE)
+            return True
+        except IOError:
+            return False
+    return True
+
 # Spotify Setup
-sp = spotipy.Spotify(auth_manager=SpotifyOAuth(client_id="57932969e9f5414589c55666ace4d39d",
-                                               client_secret="34139230823849068064e8641ece3822",
-                                               redirect_uri="http://127.0.0.1:8080",
-                                               scope="user-modify-playback-state user-read-playback-state"))
+def get_spotify_client():
+    # Try to load from file first, then fallback to environment variables
+    credentials = load_credentials()
+    
+    client_id = credentials.get('client_id') or os.getenv('SPOTIFY_CLIENT_ID')
+    client_secret = credentials.get('client_secret') or os.getenv('SPOTIFY_CLIENT_SECRET')
+    redirect_uri = credentials.get('redirect_uri') or os.getenv('SPOTIFY_REDIRECT_URI', "http://127.0.0.1:8080")
+    
+    if not client_id or not client_secret:
+        raise ValueError("Spotify Client ID und Secret sind erforderlich. Bitte konfiguriere sie in den Einstellungen.")
+    
+    return spotipy.Spotify(auth_manager=SpotifyOAuth(client_id=client_id,
+                                                       client_secret=client_secret,
+                                                       redirect_uri=redirect_uri,
+                                                       scope="user-modify-playback-state user-read-playback-state"))
+
+# Initialize Spotify client (will be set later)
+sp = None
+
+def initialize_spotify():
+    global sp
+    try:
+        sp = get_spotify_client()
+        return True
+    except ValueError as e:
+        print(f"Spotify nicht konfiguriert: {e}")
+        return False
+    except Exception as e:
+        print(f"Fehler bei Spotify Initialisierung: {e}")
+        return False
+
+# Try to initialize Spotify
+initialize_spotify()
 
 def check_devices():
+    if not sp:
+        return False, "Spotify nicht konfiguriert"
     try:
         devices = sp.devices()
         if not devices['devices']:
@@ -32,6 +98,9 @@ def check_devices():
         return False, str(e)
 
 def add_songs_to_queue(genre, count=3, artist=None):
+    if not sp and not TEST_MODE:
+        return {'success': False, 'error': 'Spotify nicht konfiguriert. Bitte konfiguriere deine Credentials in den Einstellungen.'}
+    
     try:
         if artist:
             prompt = f"Gib mir genau {count} {genre}-Songs ähnlich wie {artist}. Format: 'Künstler - Song Titel' (eine pro Zeile). Keine Erklärungen, nur die Liste."
@@ -111,6 +180,62 @@ def toggle_testmode():
     data = request.get_json()
     TEST_MODE = data.get('test_mode', False)
     return jsonify({'test_mode': TEST_MODE})
+
+@app.route('/api/spotify/credentials', methods=['GET'])
+def get_spotify_credentials():
+    credentials = load_credentials()
+    return jsonify({
+        'client_id': credentials.get('client_id', ''),
+        'client_secret': credentials.get('client_secret', ''),
+        'redirect_uri': credentials.get('redirect_uri', 'http://127.0.0.1:8080'),
+        'has_file': os.path.exists(CREDENTIALS_FILE),
+        'configured': bool(credentials.get('client_id') and credentials.get('client_secret'))
+    })
+
+@app.route('/api/spotify/credentials', methods=['POST'])
+def save_spotify_credentials():
+    data = request.get_json()
+    client_id = data.get('client_id', '').strip()
+    client_secret = data.get('client_secret', '').strip()
+    redirect_uri = data.get('redirect_uri', '').strip()
+    
+    if not client_id or not client_secret:
+        return jsonify({'success': False, 'error': 'Client ID und Secret sind erforderlich'})
+    
+    # Save to file
+    credentials = {
+        'client_id': client_id,
+        'client_secret': client_secret,
+        'redirect_uri': redirect_uri
+    }
+    
+    if save_credentials_to_file(credentials):
+        # Also update environment variables for current session
+        os.environ['SPOTIFY_CLIENT_ID'] = client_id
+        os.environ['SPOTIFY_CLIENT_SECRET'] = client_secret
+        os.environ['SPOTIFY_REDIRECT_URI'] = redirect_uri
+        
+        # Reinitialize Spotify client
+        if initialize_spotify():
+            return jsonify({'success': True, 'message': 'Credentials erfolgreich gespeichert und Spotify neu initialisiert'})
+        else:
+            return jsonify({'success': True, 'message': 'Credentials gespeichert, aber Spotify Initialisierung fehlgeschlagen'})
+    else:
+        return jsonify({'success': False, 'error': 'Fehler beim Speichern der Credentials'})
+
+@app.route('/api/spotify/credentials', methods=['DELETE'])
+def reset_spotify_credentials():
+    # Delete file and clear environment variables
+    file_deleted = delete_credentials_file()
+    
+    os.environ.pop('SPOTIFY_CLIENT_ID', None)
+    os.environ.pop('SPOTIFY_CLIENT_SECRET', None)
+    os.environ.pop('SPOTIFY_REDIRECT_URI', None)
+    
+    if file_deleted:
+        return jsonify({'success': True, 'message': 'Credentials erfolgreich gelöscht'})
+    else:
+        return jsonify({'success': False, 'error': 'Fehler beim Löschen der Credentials'})
 
 @app.route('/api/add_songs', methods=['POST'])
 def add_songs():

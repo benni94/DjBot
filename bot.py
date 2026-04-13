@@ -11,11 +11,47 @@ song_history = set()
 # Test Mode - set to True to disable Spotify API calls
 TEST_MODE = False
 
-# 1. Spotify Setup (Credentials von Spotify Developer Dashboard)
-sp = spotipy.Spotify(auth_manager=SpotifyOAuth(client_id="57932969e9f5414589c55666ace4d39d",
-                                               client_secret="34139230823849068064e8641ece3822",
-                                               redirect_uri="http://127.0.0.1:8080",
-                                               scope="user-modify-playback-state user-read-playback-state"))
+def get_spotify_client():
+    # Try to load from file first, then fallback to environment variables
+    try:
+        import json
+        import os
+        
+        CREDENTIALS_FILE = 'spotify_credentials.json'
+        
+        # Load from file if exists
+        if os.path.exists(CREDENTIALS_FILE):
+            with open(CREDENTIALS_FILE, 'r') as f:
+                credentials = json.load(f)
+                client_id = credentials.get('client_id')
+                client_secret = credentials.get('client_secret')
+                redirect_uri = credentials.get('redirect_uri', 'http://127.0.0.1:8080')
+        else:
+            # Try environment variables
+            client_id = os.getenv('SPOTIFY_CLIENT_ID')
+            client_secret = os.getenv('SPOTIFY_CLIENT_SECRET')
+            redirect_uri = os.getenv('SPOTIFY_REDIRECT_URI', 'http://127.0.0.1:8080')
+        
+        if not client_id or not client_secret:
+            print("Fehler: Spotify Client ID und Secret sind erforderlich!")
+            print("Bitte konfiguriere sie über die Web-App oder setze Umgebungsvariablen:")
+            print("SPOTIFY_CLIENT_ID=deine_client_id")
+            print("SPOTIFY_CLIENT_SECRET=dein_client_secret")
+            return None
+        
+        return spotipy.Spotify(auth_manager=SpotifyOAuth(client_id=client_id,
+                                                           client_secret=client_secret,
+                                                           redirect_uri=redirect_uri,
+                                                           scope="user-modify-playback-state user-read-playback-state"))
+    except Exception as e:
+        print(f"Fehler beim Laden der Spotify Credentials: {e}")
+        return None
+
+sp = get_spotify_client()
+
+if sp is None:
+    print("Bot kann ohne Spotify Credentials nicht gestartet werden.")
+    exit(1)
 
 def check_devices():
     devices = sp.devices()

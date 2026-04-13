@@ -257,6 +257,107 @@
             font-size: 14px;
         }
 
+        .settings-toggle {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+
+        .settings-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            font-size: 14px;
+            width: auto;
+        }
+
+        .settings-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .settings-panel {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .settings-panel h3 {
+            margin-bottom: 20px;
+            color: white;
+            text-align: center;
+        }
+
+        .file-status {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 8px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .file-status.has-file {
+            background: rgba(29, 185, 84, 0.2);
+            border: 1px solid #1db954;
+        }
+
+        .file-status span {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .settings-form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .settings-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .save-btn {
+            background: #1db954;
+            flex: 1;
+        }
+
+        .save-btn:hover {
+            background: #1ed760;
+        }
+
+        .reset-btn {
+            background: #dc3545;
+            flex: 1;
+        }
+
+        .reset-btn:hover {
+            background: #e74c3c;
+        }
+
+        .dev-link {
+            text-align: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dev-link p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+        }
+
+        .dev-link a {
+            color: #1db954;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .dev-link a:hover {
+            text-decoration: underline;
+        }
+
         /* Mobile Optimization */
         @media (max-width: 768px) {
             .header-content {
@@ -333,6 +434,39 @@
         </div>
 
         <div class="card">
+            <div class="settings-toggle">
+                <button class="btn settings-btn" id="settingsBtn"> Einstellungen</button>
+            </div>
+
+            <div id="settingsPanel" style="display: none;" class="settings-panel">
+                <h3>Spotify Einstellungen</h3>
+                <div class="file-status" id="fileStatus">
+                    <span id="fileStatusText">Keine gespeicherten Credentials</span>
+                </div>
+                <div class="settings-form">
+                    <div class="form-group">
+                        <label for="clientId">Client ID</label>
+                        <input type="text" id="clientId" placeholder="Deine Spotify Client ID">
+                    </div>
+                    <div class="form-group">
+                        <label for="clientSecret">Client Secret</label>
+                        <input type="password" id="clientSecret" placeholder="Dein Spotify Client Secret">
+                    </div>
+                    <div class="form-group">
+                        <label for="redirectUri">Redirect URI</label>
+                        <input type="text" id="redirectUri" value="http://127.0.0.1:8080">
+                    </div>
+                    <div class="settings-actions">
+                        <button class="btn save-btn" id="saveSettings">Speichern</button>
+                        <button class="btn reset-btn" id="resetSettings">Zurücksetzen</button>
+                    </div>
+                    <div class="dev-link">
+                        <p>Keine Spotify App? <a href="https://developer.spotify.com/dashboard" target="_blank">Hier
+                                erstellen</a></p>
+                    </div>
+                </div>
+            </div>
+
             <div class="device-status" id="deviceStatus">
                 <strong>Geräte:</strong> <span id="devices">Wird geladen...</span>
             </div>
@@ -536,6 +670,111 @@
         // Event Listener für Test Mode Toggle
         document.getElementById('testModeToggle').addEventListener('change', function (e) {
             toggleTestMode(e.target.checked);
+        });
+
+        // Settings Panel Toggle
+        document.getElementById('settingsBtn').addEventListener('click', function () {
+            const panel = document.getElementById('settingsPanel');
+            if (panel.style.display === 'none') {
+                panel.style.display = 'block';
+                loadSpotifyCredentials();
+            } else {
+                panel.style.display = 'none';
+            }
+        });
+
+        // Load Spotify Credentials
+        async function loadSpotifyCredentials() {
+            try {
+                const response = await fetch('/api/spotify/credentials');
+                const data = await response.json();
+                document.getElementById('clientId').value = data.client_id;
+                document.getElementById('clientSecret').value = data.client_secret;
+                document.getElementById('redirectUri').value = data.redirect_uri;
+
+                // Update UI based on file status
+                updateSettingsUI(data.has_file);
+            } catch (error) {
+                console.error('Fehler beim Laden der Spotify Credentials:', error);
+            }
+        }
+
+        // Update Settings UI based on file status
+        function updateSettingsUI(hasFile) {
+            const saveBtn = document.getElementById('saveSettings');
+            const resetBtn = document.getElementById('resetSettings');
+            const fileStatus = document.getElementById('fileStatus');
+            const fileStatusText = document.getElementById('fileStatusText');
+
+            if (hasFile) {
+                saveBtn.textContent = 'Aktualisieren';
+                resetBtn.style.display = 'block';
+                fileStatus.classList.add('has-file');
+                fileStatusText.textContent = ' Gespeicherte Credentials gefunden';
+            } else {
+                saveBtn.textContent = 'Speichern';
+                resetBtn.style.display = 'none';
+                fileStatus.classList.remove('has-file');
+                fileStatusText.textContent = 'Keine gespeicherten Credentials';
+            }
+        }
+
+        // Save Spotify Credentials
+        document.getElementById('saveSettings').addEventListener('click', async function () {
+            const clientId = document.getElementById('clientId').value.trim();
+            const clientSecret = document.getElementById('clientSecret').value.trim();
+            const redirectUri = document.getElementById('redirectUri').value.trim();
+
+            if (!clientId || !clientSecret) {
+                showStatus('Client ID und Secret sind erforderlich', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/spotify/credentials', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, redirect_uri: redirectUri })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showStatus(data.message || 'Spotify Credentials gespeichert! App wird neu geladen...', 'success');
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+                } else {
+                    showStatus('Fehler: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Fehler: ' + error.message, 'error');
+            }
+        });
+
+        // Reset Spotify Credentials
+        document.getElementById('resetSettings').addEventListener('click', async function () {
+            if (confirm('Bist du sicher, dass du die Spotify Credentials zurücksetzen möchtest?')) {
+                try {
+                    const response = await fetch('/api/spotify/credentials', {
+                        method: 'DELETE'
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        document.getElementById('clientId').value = '';
+                        document.getElementById('clientSecret').value = '';
+                        document.getElementById('redirectUri').value = 'http://127.0.0.1:8080';
+                        showStatus(data.message || 'Spotify Credentials zurückgesetzt!', 'success');
+                        updateSettingsUI(false);
+                    } else {
+                        showStatus('Fehler: ' + data.error, 'error');
+                    }
+                } catch (error) {
+                    showStatus('Fehler: ' + error.message, 'error');
+                }
+            }
         });
     </script>
 </body>
