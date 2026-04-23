@@ -549,29 +549,47 @@ input[type="text"]::placeholder, input[type="number"]::placeholder, input[type="
     color: #ffc107;
 }
 
-/* Skip Button */
+/* Skip Buttons */
 .skip-btn {
-    background: linear-gradient(145deg, rgba(255, 193, 7, 0.8), rgba(255, 193, 7, 0.6));
-    border: 1px solid rgba(255, 193, 7, 0.4);
-    color: #333;
-    border-radius: 4px;
     cursor: pointer;
     transition: all 0.2s ease;
     font-weight: 500;
-    font-size: 11px;
-    padding: 3px 8px;
-    margin-left: 10px;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
 .skip-btn:hover {
-    background: linear-gradient(145deg, rgba(255, 193, 7, 0.9), rgba(255, 193, 7, 0.7));
     transform: translateY(-1px);
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
 }
 
 .skip-btn:active {
     transform: translateY(0);
+}
+
+/* Song Skip Button - Yellow */
+.skip-song-btn {
+    background: linear-gradient(145deg, rgba(255, 193, 7, 0.8), rgba(255, 193, 7, 0.6));
+    border-color: rgba(255, 193, 7, 0.4);
+    color: #333;
+}
+
+.skip-song-btn:hover {
+    background: linear-gradient(145deg, rgba(255, 193, 7, 0.9), rgba(255, 193, 7, 0.7));
+}
+
+/* Artist Skip Button - Red */
+.skip-artist-btn {
+    background: linear-gradient(145deg, rgba(220, 53, 69, 0.8), rgba(220, 53, 69, 0.6));
+    border-color: rgba(220, 53, 69, 0.4);
+    color: white;
+}
+
+.skip-artist-btn:hover {
+    background: linear-gradient(145deg, rgba(220, 53, 69, 0.9), rgba(220, 53, 69, 0.7));
 }
 
 /* Loading */

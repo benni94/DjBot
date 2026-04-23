@@ -279,7 +279,7 @@ def add_songs_to_queue(genre, count=3, artist=None):
             preference_context += f" Berücksichtige, dass der User ähnliche Songs wie {', '.join(preferences['skipped_songs'][-3:])} übersprungen hat."
         
         if artist:
-            prompt = f"Gib mir genau {count} {genre}-Songs ähnlich wie {artist}.{preference_context} Format: 'Künstler - Song Titel' (eine pro Zeile). Keine Erklärungen, nur die Liste."
+            prompt = f"Gib mir genau {count} {genre}-Songs. Inkludiere einige Songs von {artist} und ähnliche Künstler im {genre}-Genre.{preference_context} Format: 'Künstler - Song Titel' (eine pro Zeile). Keine Erklärungen, nur die Liste."
         else:
             prompt = f"Gib mir genau {count} {genre}-Songs.{preference_context} Format: 'Künstler - Song Titel' (eine pro Zeile). Keine Erklärungen, nur die Liste."
         
@@ -373,6 +373,7 @@ def skip_song():
     song_info = data.get('song', '').strip()
     artist = data.get('artist', '').strip()
     track_uri = data.get('track_uri', '').strip()
+    skip_type = data.get('skip_type', 'artist')  # 'song' or 'artist'
     remove_from_queue = data.get('remove_from_queue', False)
     
     if not song_info:
@@ -384,11 +385,16 @@ def skip_song():
     if song_info not in preferences['skipped_songs']:
         preferences['skipped_songs'].append(song_info)
     
-    # If artist appears frequently in skipped songs, add to avoided artists
-    if artist:
-        artist_skips = sum(1 for song in preferences['skipped_songs'] if artist.lower() in song.lower())
-        if artist_skips >= 2 and artist not in preferences['avoided_artists']:
+    # Handle different skip types
+    if skip_type == 'artist':
+        # Add artist to avoided list immediately
+        if artist and artist not in preferences['avoided_artists']:
             preferences['avoided_artists'].append(artist)
+            print(f"Artist {artist} zur vermiedenen Liste hinzugefügt")
+        message = f'Künstler {artist} blockiert'
+    else:
+        # Song-only skip - don't block artist
+        message = 'Song übersprungen'
     
     # Optionally remove from Spotify queue
     queue_removed = False
@@ -408,10 +414,6 @@ def skip_song():
             print(f"Fehler beim Entfernen aus Queue: {e}")
     
     save_user_preferences(preferences)
-    
-    message = 'Song-Skip für Lernprozess aufgezeichnet'
-    if queue_removed:
-        message += ' und aus Queue entfernt'
     
     return jsonify({'success': True, 'message': message, 'queue_removed': queue_removed})
 

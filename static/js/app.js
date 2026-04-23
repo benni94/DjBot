@@ -239,29 +239,48 @@ function displayResults(results) {
 }
 
 function createSkipButton(songInfo, trackUri) {
-  const skipBtn = document.createElement("button");
-  skipBtn.className = "skip-btn";
-  skipBtn.textContent = " Überspringen";
-  skipBtn.dataset.song = songInfo;
-  skipBtn.dataset.trackUri = trackUri;
+  const skipContainer = document.createElement("div");
+  skipContainer.style.display = "flex";
+  skipContainer.style.gap = "5px";
+  skipContainer.style.marginLeft = "10px";
 
-  skipBtn.addEventListener("click", function () {
-    skipSong(songInfo, trackUri);
+  // Skip song only button
+  const skipSongBtn = document.createElement("button");
+  skipSongBtn.className = "skip-btn skip-song-btn";
+  skipSongBtn.textContent = " Song";
+  skipSongBtn.title = "Nur diesen Song überspringen";
+  skipSongBtn.dataset.song = songInfo;
+  skipSongBtn.dataset.trackUri = trackUri;
+  skipSongBtn.dataset.skipType = "song";
+
+  // Skip artist button
+  const skipArtistBtn = document.createElement("button");
+  skipArtistBtn.className = "skip-btn skip-artist-btn";
+  skipArtistBtn.textContent = " Künstler";
+  skipArtistBtn.title = "Künstler permanent blockieren";
+  skipArtistBtn.dataset.song = songInfo;
+  skipArtistBtn.dataset.trackUri = trackUri;
+  skipArtistBtn.dataset.skipType = "artist";
+
+  skipSongBtn.addEventListener("click", function () {
+    skipSong(songInfo, trackUri, "song");
   });
 
-  return skipBtn;
+  skipArtistBtn.addEventListener("click", function () {
+    skipSong(songInfo, trackUri, "artist");
+  });
+
+  skipContainer.appendChild(skipSongBtn);
+  skipContainer.appendChild(skipArtistBtn);
+
+  return skipContainer;
 }
 
-async function skipSong(songInfo, trackUri) {
+async function skipSong(songInfo, trackUri, skipType = "artist") {
   try {
     // Extract artist from song info
     const parts = songInfo.split(" - ");
     const artist = parts.length > 1 ? parts[0] : "";
-
-    // Show confirmation dialog with queue removal option
-    const removeFromQueue = confirm(
-      "Song aus der Warteschlange entfernen?\n\nOK = Entfernen und lernen\nAbbrechen = Nur lernen",
-    );
 
     const response = await fetch("/api/preferences/skip", {
       method: "POST",
@@ -272,13 +291,18 @@ async function skipSong(songInfo, trackUri) {
         song: songInfo,
         artist: artist,
         track_uri: trackUri,
-        remove_from_queue: removeFromQueue,
+        skip_type: skipType,
+        remove_from_queue: false, // Always false - just learn without removing
       }),
     });
 
     const data = await response.json();
     if (data.success) {
-      showStatus(data.message, "success");
+      if (skipType === "artist") {
+        showStatus(`Künstler ${artist} blockiert`, "success");
+      } else {
+        showStatus("Song übersprungen", "success");
+      }
       updateLearningInfo();
     } else {
       showStatus("Fehler: " + data.error, "error");
