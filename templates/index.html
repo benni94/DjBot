@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="de">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Spotify Music Bot</title>
     <link rel="stylesheet" href="/static/css/styles.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'> Spotify Music Bot</text></svg>">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'> Spotify Music Bot</text></svg>">
 </head>
 
 <body>
@@ -16,12 +18,20 @@
                     <h1> Spotify Music Bot</h1>
                     <p>Wähle ein Genre und füge Songs zu deiner Warteschlange hinzu</p>
                 </div>
-                <div class="test-mode-switch">
-                    <label class="switch">
-                        <input type="checkbox" id="testModeToggle">
-                        <span class="slider round"></span>
-                    </label>
-                    <span class="switch-label">Test Mode</span>
+                <div class="header-controls">
+                    <div class="ollama-selector">
+                        <select id="ollamaModelSelect" class="model-select">
+                            <option value="">Lade Modelle...</option>
+                        </select>
+                        <span class="model-status" id="modelStatus"></span>
+                    </div>
+                    <div class="test-mode-switch">
+                        <label class="switch">
+                            <input type="checkbox" id="testModeToggle">
+                            <span class="slider round"></span>
+                        </label>
+                        <span class="switch-label">Test Mode</span>
+                    </div>
                 </div>
             </div>
         </header>
@@ -29,7 +39,7 @@
         <main class="card">
             <section class="settings-section">
                 <button class="settings-btn" id="settingsBtn"> Einstellungen</button>
-                
+
                 <div id="settingsPanel" style="display: none;" class="settings-panel">
                     <h3>Spotify Einstellungen</h3>
                     <div class="file-status" id="fileStatus">
@@ -53,7 +63,8 @@
                             <button type="button" class="reset-btn" id="resetSettings">Zurücksetzen</button>
                         </div>
                         <div class="dev-link">
-                            <p>Keine Spotify App? <a href="https://developer.spotify.com/dashboard" target="_blank">Hier erstellen</a></p>
+                            <p>Keine Spotify App? <a href="https://developer.spotify.com/dashboard" target="_blank">Hier
+                                    erstellen</a></p>
                         </div>
                     </form>
                 </div>
@@ -69,12 +80,14 @@
                 <form id="songForm">
                     <div class="form-group">
                         <label for="genre">Genre</label>
-                        <input type="text" id="genre" name="genre" placeholder="z.B. Techno, Rock, Hip-Hop, Jazz..." required>
+                        <input type="text" id="genre" name="genre" placeholder="z.B. Techno, Rock, Hip-Hop, Jazz..."
+                            required>
                     </div>
 
                     <div class="form-group">
                         <label for="artist"> Künstler (optional)</label>
-                        <input type="text" id="artist" name="artist" placeholder="z.B. Daft Punk, The Weeknd, Metallica...">
+                        <input type="text" id="artist" name="artist"
+                            placeholder="z.B. Daft Punk, The Weeknd, Metallica...">
                     </div>
 
                     <div class="form-group">
@@ -104,15 +117,16 @@
                     </div>
                     <button class="clear-history-btn" id="clearHistoryBtn">History löschen</button>
                 </div>
-                
+
                 <div class="history-info" id="learningInfo">
                     <div class="info-content">
                         <strong>ML-Learning:</strong> <span id="skippedCount">0</span> Songs übersprungen
                     </div>
                     <button class="clear-learning-btn" id="clearLearningBtn">Lernen zurücksetzen</button>
                 </div>
-                
-                <div class="history-info" id="testModeInfo" style="display: none; background: rgba(255, 193, 7, 0.2); border: 1px solid #ffc107;">
+
+                <div class="history-info" id="testModeInfo"
+                    style="display: none; background: rgba(255, 193, 7, 0.2); border: 1px solid #ffc107;">
                     <strong>TEST MODE AKTIV</strong> - Keine Spotify API Calls!
                 </div>
             </section>
@@ -121,4 +135,5 @@
 
     <script src="/static/js/app.js"></script>
 </body>
+
 </html>

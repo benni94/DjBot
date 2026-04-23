@@ -14,6 +14,120 @@ app = Flask(__name__, static_folder='static')
 def serve_static(filename):
     return send_from_directory('static', filename)
 
+# Ollama model management
+def get_available_ollama_models():
+    """Get list of available Ollama models"""
+    try:
+        import ollama
+        print("Versuche Ollama-Modelle abzurufen...")
+        models = ollama.list()
+        print(f"Ollama Antwort: {models}")
+        
+        # Handle different response formats
+        model_list = []
+        
+        # Try different possible response structures
+        if isinstance(models, dict):
+            if 'models' in models:
+                model_list = [model.get('name', model.get('model', str(model))) for model in models['models']]
+            elif 'model' in models:
+                # Single model response
+                model_list = [models['model']]
+            else:
+                # Try to extract from any dict values
+                for key, value in models.items():
+                    if isinstance(value, list):
+                        for item in value:
+                            if isinstance(item, dict):
+                                if 'name' in item:
+                                    model_list.append(item['name'])
+                                elif 'model' in item:
+                                    model_list.append(item['model'])
+        elif isinstance(models, list):
+            model_list = [model.get('name', model.get('model', str(model))) for model in models]
+        
+        # Filter out empty strings and duplicates
+        model_list = list(set([model for model in model_list if model]))
+        print(f"Gefundene Modelle: {model_list}")
+        return model_list
+        
+    except ImportError as e:
+        print(f"Ollama Library nicht installiert: {e}")
+        return []
+    except Exception as e:
+        print(f"Fehler beim Abrufen der Ollama-Modelle: {e}")
+        print("Stelle sicher, dass Ollama läuft mit: ollama serve")
+        return []
+
+def get_current_ollama_model():
+    """Get current Ollama model from environment or default"""
+    return os.getenv('OLLAMA_MODEL', OLLAMA_MODEL)
+
+def set_ollama_model(model_name):
+    """Set Ollama model (for this session)"""
+    global OLLAMA_MODEL
+    OLLAMA_MODEL = model_name
+    os.environ['OLLAMA_MODEL'] = model_name
+    return True
+
+@app.route('/api/ollama/models')
+def get_models():
+    """Get available Ollama models"""
+    try:
+        models = get_available_ollama_models()
+        current_model = get_current_ollama_model()
+        
+        # If no models found, provide common default options
+        if not models:
+            fallback_models = [
+                "phi3:mini",
+                "llama3.1:8b", 
+                "llama3.1:70b",
+                "mistral:7b",
+                "qwen:7b",
+                "llamusic/llamusic"
+            ]
+            return jsonify({
+                'success': True,
+                'models': fallback_models,
+                'current_model': current_model,
+                'error': 'Ollama nicht erreichbar - zeige Standard-Modelle'
+            })
+        
+        return jsonify({
+            'success': True,
+            'models': models,
+            'current_model': current_model
+        })
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e),
+            'models': [],
+            'current_model': OLLAMA_MODEL
+        })
+
+@app.route('/api/ollama/model', methods=['POST'])
+def set_model():
+    """Set Ollama model"""
+    data = request.get_json()
+    model_name = data.get('model', '').strip()
+    
+    if not model_name:
+        return jsonify({'success': False, 'error': 'Model Name erforderlich'})
+    
+    try:
+        if set_ollama_model(model_name):
+            return jsonify({
+                'success': True, 
+                'message': f'Model zu {model_name} gewechselt',
+                'current_model': model_name
+            })
+        else:
+            return jsonify({'success': False, 'error': 'Fehler beim Wechseln des Models'})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)})
+
 # Ollama Model Configuration
 OLLAMA_MODEL = "phi3:mini"  # Ändere dies zu "llama3.1:8b" oder einem anderen Modell
 

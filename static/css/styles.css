@@ -43,6 +43,63 @@ body {
     text-align: left;
 }
 
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Ollama Model Selector */
+.ollama-selector {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+}
+
+.model-select {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    min-width: 150px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.model-select:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.model-select:focus {
+    outline: none;
+    border-color: #1db954;
+    box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.3);
+}
+
+.model-select option {
+    background: #191414;
+    color: white;
+    padding: 4px;
+}
+
+.model-status {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.7);
+    text-align: right;
+}
+
+.model-status.success {
+    color: #1db954;
+}
+
+.model-status.error {
+    color: #dc3545;
+}
+
 /* Test Mode Switch */
 .test-mode-switch {
     display: flex;
@@ -117,6 +174,20 @@ input:checked+.slider:before {
         flex-direction: column;
         gap: 15px;
         text-align: center;
+    }
+
+    .header-controls {
+        flex-direction: column;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .ollama-selector {
+        align-items: center;
+    }
+
+    .model-select {
+        min-width: 200px;
     }
 
     .test-mode-switch {
