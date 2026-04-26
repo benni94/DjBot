@@ -30,3 +30,6 @@ Thumbs.db
 
 # Log files
 *.log
+
+# Cache directory
+.cache/

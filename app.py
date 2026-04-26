@@ -6,6 +6,7 @@ import threading
 import time
 import os
 import json
+import webbrowser
 
 app = Flask(__name__, static_folder='static')
 
@@ -517,4 +518,13 @@ def add_songs():
     return jsonify(result)
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    port = int(os.environ.get('PORT', 8080))
+    
+    # Open browser after a short delay to let server start
+    def open_browser():
+        import time
+        time.sleep(1.5)
+        webbrowser.open(f'http://127.0.0.1:{port}')
+    
+    threading.Thread(target=open_browser, daemon=True).start()
+    app.run(host='0.0.0.0', port=port, debug=True)
