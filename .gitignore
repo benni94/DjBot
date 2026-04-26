@@ -6,7 +6,7 @@ song_history.json
 user_preferences.json
 
 # Cache directory
-.cache/
+.cache
 
 # Python cache
 __pycache__/
@@ -32,4 +32,4 @@ Thumbs.db
 *.log
 
 # Cache directory
-.cache/
+.cache
